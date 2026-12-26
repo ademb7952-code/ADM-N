@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUTULKA PLUS</title>
+<style>
+:root{--bg:#101827;--panel:#1c2940;--accent:#35d6a0;--gold:#ffd166;--muted:#b8c5d9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:radial-gradient(circle at top,#263b5c,#101827 65%);color:#fff;min-height:100vh}
+main{max-width:520px;margin:auto;padding:20px 16px 36px}.brand{text-align:center;font-weight:900;font-size:27px;letter-spacing:1px;color:var(--accent);margin:12px 0 4px}.sub{text-align:center;color:var(--muted);margin:0 0 18px}
+.panel{background:rgba(28,41,64,.94);border:1px solid #344764;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 10px 28px #0003}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.stat{background:#101b2d;border-radius:14px;padding:10px 14px;flex:1;text-align:center}.stat b{display:block;font-size:20px;color:var(--gold)}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:6px}input{width:100%;padding:13px;border-radius:12px;border:1px solid #50627d;background:#101b2d;color:white;font-size:16px}
+button{border:0;border-radius:14px;padding:13px 17px;font-weight:800;font-size:15px;cursor:pointer;background:var(--accent);color:#09251d}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#344764;color:#fff}.gold{background:var(--gold);color:#392800}
+.arena{height:260px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle,#2a4163,#142137);border-radius:16px}
+.bottle{font-size:112px;transform:rotate(0deg);filter:drop-shadow(0 10px 10px #0005);transition:transform 3s cubic-bezier(.12,.75,.15,1)}
+.bottle.spin{transform:rotate(1440deg)}
+.pointer{position:absolute;top:9px;font-size:28px;color:var(--gold)}
+.result{text-align:center;min-height:28px;color:var(--gold);font-weight:800;margin-top:12px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.players{display:flex;gap:8px;flex-wrap:wrap}.tag{background:#101b2d;border-radius:30px;padding:8px 12px;color:#dce8f8}
+</style>
+</head>
+<body><main>
+<div class="brand">🍾 BUTULKA PLUS</div><p class="sub">Dostlarınla əylən, butulkanı fırlat!</p>
+<section class="panel">
+<div class="row">
+<div class="stat">Oyunçu<b id="player">Qonaq</b></div>
+<div class="stat">Xallar<b id="coins">0 ⭐</b></div>
+</div>
+<div style="margin-top:14px"><label for="nickname">Oyunçu adın</label><div class="row"><input id="nickname" maxlength="16" placeholder="Adını yaz"><button id="saveName">Yadda saxla</button></div></div>
+</section>
+<section class="panel">
+<h2 style="margin:0 0 12px;text-align:center">Butulkanı fırlat</h2>
+<div class="arena"><div class="pointer">▼</div><div class="bottle" id="bottle">🍾</div></div>
+<div class="result" id="result">Hazırsansa, başla!</div>
+<button id="spin" style="width:100%;margin-top:10px">FIRLAT!</button>
+<p class="small">Hər fırlatma əyləncə üçündür. Xallar yalnız bu oyunun daxilində istifadə olunan virtual xallardır; pul deyil və nağdlaşdırılmır.</p>
+</section>
+<section class="panel">
+<div class="row"><h3 style="margin:0">🎁 Gündəlik bonus</h3><b id="bonusStatus" style="color:var(--gold)">Hazırdır</b></div>
+<p class="small">Gündə bir dəfə 50 virtual xal qazan.</p>
+<button id="bonus" class="gold" style="width:100%">BONUSU GÖTÜR (+50)</button>
+</section>
+<section class="panel">
+<h3 style="margin:0 0 10px">👥 Dostlar</h3>
+<div class="players" id="friends"><span class="tag">Sən</span></div>
+<p class="small">Bu ilkin versiya bir telefonda işləyən sınaq oyunudur. Dostlarla internet üzərindən oynamaq üçün sonradan server və hesab sistemi əlavə olunmalıdır.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let points=Number(localStorage.getItem('bp_points')||0);
+let name=localStorage.getItem('bp_name')||'Qonaq';
+let busy=false;
+function render(){ $('coins').textContent=points+' ⭐';$('player').textContent=name;$('nickname').value=name==='Qonaq'?'':name;
+ const got=localStorage.getItem('bp_bonus')===new Date().toDateString();
+ $('bonusStatus').textContent=got?'Bu gün götürülüb':'Hazırdır';$('bonus').disabled=got;}
+render();
+$('saveName').onclick=()=>{let v=$('nickname').value.trim();if(!v){alert('Zəhmət olmasa oyunçu adını yaz.');return}name=v;localStorage.setItem('bp_name',name);render()};
+$('spin').onclick=()=>{if(busy)return;busy=true;$('spin').disabled=true;$('result').textContent='Butulka fırlanır...';
+ const b=$('bottle');b.classList.remove('spin');void b.offsetWidth;b.style.transform=`rotate(${1440+Math.floor(Math.random()*360)}deg)`;
+ setTimeout(()=>{const wins=['🎉 Sənin növbəndir!','😄 Dostuna sual ver!','⭐ 5 virtual xal qazandın!','🎯 Bir tapşırıq seç!'];const i=Math.floor(Math.random()*wins.length);$('result').textContent=wins[i];if(i===2){points+=5;localStorage.setItem('bp_points',points)}b.style.transform='';busy=false;$('spin').disabled=false;render()},3100)};
+$('bonus').onclick=()=>{if(localStorage.getItem('bp_bonus')===new Date().toDateString())return;points+=50;localStorage.setItem('bp_points',points);localStorage.setItem('bp_bonus',new Date().toDateString());render()};
+</script></body></html>
